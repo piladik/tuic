@@ -7,6 +7,7 @@ use tracing::info;
 use std::fs;
 use std::path::Path;
 use std::sync::Arc;
+use std::time::Duration;
 
 use crate::config::QuicConfig;
 
@@ -60,6 +61,7 @@ fn load_or_generate_cert(
 fn build_transport_config(quic_config: &QuicConfig) -> TransportConfig {
     let mut transport = TransportConfig::default();
 
+    transport.keep_alive_interval(Some(Duration::from_secs(10)));
     transport.mtu_discovery_config(Some(MtuDiscoveryConfig::default()));
     transport.datagram_receive_buffer_size(Some(quic_config.receive_buffer_size_kb * 1024));
     transport.datagram_send_buffer_size(quic_config.send_buffer_size_kb * 1024);

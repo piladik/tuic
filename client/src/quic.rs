@@ -3,7 +3,7 @@ use quinn::{ClientConfig, Endpoint, MtuDiscoveryConfig, TransportConfig, congest
 use rustls::pki_types::CertificateDer;
 use tracing::info;
 
-use std::{fs::read, sync::Arc};
+use std::{fs::read, sync::Arc, time::Duration};
 
 use crate::config::QuicConfig;
 
@@ -47,6 +47,7 @@ fn configure_client(config: &QuicConfig) -> Result<ClientConfig, Error> {
 fn build_transport_config(quic_config: &QuicConfig) -> TransportConfig {
     let mut transport = TransportConfig::default();
 
+    transport.keep_alive_interval(Some(Duration::from_secs(10)));
     transport.enable_segmentation_offload(true);
     transport.mtu_discovery_config(Some(MtuDiscoveryConfig::default()));
     transport.datagram_receive_buffer_size(Some(quic_config.receive_buffer_size_kb * 1024));
